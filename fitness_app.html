@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#6C63FF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>FitApp</title>
+<style>
+:root{--bg:#0f0f1a;--bg2:#1a1a2e;--bg3:#16213e;--card:#1e1e3a;--accent:#6C63FF;--accent2:#ff6584;--text:#fff;--text2:#a0a0c0;--border:#2a2a4a;--green:#00d4aa;--shadow:0 8px 32px rgba(108,99,255,.2)}
+.light{--bg:#f0f2ff;--bg2:#e8eaff;--bg3:#dde0ff;--card:#fff;--text:#1a1a2e;--text2:#5a5a7a;--border:#d0d0f0;--shadow:0 8px 32px rgba(108,99,255,.1)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;transition:background .3s,color .3s;overscroll-behavior:none}
+.header{background:var(--bg2);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.header h1{font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.icon-btn{background:var(--card);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;padding:10px 0 6px;background:none;border:none;color:var(--text2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;transition:color .2s}
+.nav-btn.active{color:var(--accent)}
+.nav-btn .ni{font-size:20px}
+.page{display:none;padding:16px 14px 90px;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-title{font-size:11px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,var(--accent),#9b59b6);border-radius:18px;padding:20px;margin-bottom:16px;color:#fff}
+.hero h2{font-size:22px;font-weight:800;margin-bottom:4px}
+.hero p{opacity:.85;font-size:13px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.stat-num{font-size:26px;font-weight:800;color:var(--accent)}
+.stat-label{font-size:11px;color:var(--text2);margin-top:3px}
+.btn{background:linear-gradient(135deg,var(--accent),#9b59b6);color:#fff;border:none;border-radius:12px;padding:13px 18px;font-size:14px;font-weight:700;cursor:pointer;width:100%;margin-bottom:10px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.btn:active{transform:scale(.97)}
+.btn-outline{background:transparent;border:2px solid var(--accent);color:var(--accent)}
+.btn-green{background:linear-gradient(135deg,var(--green),#00a8ff)}
+.btn-red{background:linear-gradient(135deg,#ff416c,#ff4b2b)}
+.btn-sm{padding:7px 14px;font-size:12px;margin:0;width:auto;border-radius:8px}
+.workout-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:9px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .2s}
+.workout-item:active{border-color:var(--accent)}
+.workout-emoji{font-size:26px}
+.workout-info h3{font-weight:700;font-size:14px}
+.workout-info p{color:var(--text2);font-size:11px;margin-top:2px}
+.workout-badge{margin-left:auto;background:var(--accent);color:#fff;border-radius:7px;padding:3px 9px;font-size:10px;font-weight:700;flex-shrink:0}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:flex-end}
+.modal.open{display:flex}
+.modal-content{background:var(--bg2);border-radius:22px 22px 0 0;padding:20px;width:100%;max-height:92vh;overflow-y:auto;animation:slideUp .3s ease;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-title{font-size:17px;font-weight:800}
+.close-btn{background:var(--border);border:none;color:var(--text);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+.form-group{margin-bottom:12px}
+.form-label{font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block}
+.form-input{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 13px;width:100%;font-size:14px;outline:none;transition:border .2s;font-family:inherit}
+.form-input:focus{border-color:var(--accent)}
+.ai-badge{background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700;color:#fff;display:inline-block;margin-bottom:14px}
+.chat-area{background:var(--bg3);border-radius:12px;padding:14px;min-height:180px;max-height:300px;overflow-y:auto;margin-bottom:10px}
+.msg{margin-bottom:10px}
+.msg-ai{background:var(--card);border-radius:12px 12px 12px 2px;padding:11px 13px;font-size:13px;line-height:1.6;max-width:92%;border-left:3px solid var(--accent)}
+.msg-user{background:var(--accent);border-radius:12px 12px 2px 12px;padding:11px 13px;font-size:13px;max-width:80%;margin-left:auto;color:#fff}
+.chat-input-row{display:flex;gap:8px}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 13px;font-size:14px;outline:none;font-family:inherit}
+.chat-input:focus{border-color:var(--accent)}
+.send-btn{background:var(--accent);border:none;color:#fff;width:42px;height:42px;border-radius:10px;font-size:17px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.typing{display:none;color:var(--text2);font-size:12px;padding:6px 0}
+.typing.show{display:block}
+
+/* TIMER */
+.timer-wrap{text-align:center;padding:20px 0 10px}
+.timer-circle{width:160px;height:160px;border-radius:50%;border:6px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px;background:var(--card);box-shadow:0 0 40px rgba(108,99,255,.3);transition:border-color .5s,box-shadow .5s}
+.timer-time{font-size:42px;font-weight:800;font-variant-numeric:tabular-nums}
+.timer-label{font-size:10px;color:var(--text2);margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.timer-set{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.preset-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:18px;padding:5px 13px;font-size:12px;cursor:pointer;transition:all .2s;font-weight:600}
+.preset-btn.active,.preset-btn:active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.timer-controls{display:flex;gap:12px;justify-content:center;margin-bottom:10px}
+.timer-btn{background:var(--card);border:2px solid var(--border);color:var(--text);border-radius:50%;width:52px;height:52px;font-size:20px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.timer-btn:active{background:var(--accent);border-color:var(--accent)}
+.rest-hint{background:var(--bg3);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--text2);text-align:center;border:1px dashed var(--border)}
+
+/* EDIT */
+.ex-row{background:var(--bg3);border-radius:12px;padding:12px;margin-bottom:8px;border:1px solid var(--border)}
+.ex-row-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ex-name-input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;font-size:13px;outline:none;font-family:inherit}
+.ex-name-input:focus{border-color:var(--accent)}
+.ex-details{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.ex-detail-input{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:7px 8px;font-size:12px;outline:none;text-align:center;font-family:inherit;width:100%}
+.ex-detail-input:focus{border-color:var(--accent)}
+.ex-detail-label{font-size:9px;color:var(--text2);text-align:center;margin-top:2px;font-weight:700;text-transform:uppercase}
+.del-ex-btn{background:none;border:none;color:#ff416c;font-size:18px;cursor:pointer;flex-shrink:0;padding:2px}
+.add-ex-btn{background:var(--bg3);border:2px dashed var(--border);color:var(--text2);border-radius:10px;padding:10px;font-size:13px;cursor:pointer;width:100%;margin-top:4px;transition:all .2s;font-weight:600}
+.add-ex-btn:active{border-color:var(--accent);color:var(--accent)}
+
+/* PROFILE */
+.profile-header{text-align:center;padding:16px 0}
+.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px}
+.profile-name{font-size:20px;font-weight:800}
+.profile-bio{color:var(--text2);font-size:13px;margin-top:3px}
+.setting-item{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)}
+.setting-item:last-child{border:none}
+.setting-label{font-size:14px;font-weight:600}
+.setting-desc{font-size:11px;color:var(--text2);margin-top:2px}
+.toggle{width:48px;height:26px;background:var(--border);border-radius:13px;cursor:pointer;position:relative;transition:background .3s;border:none;flex-shrink:0}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .3s}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{transform:translateX(22px)}
+
+/* INSTALL BANNER */
+.install-banner{background:linear-gradient(135deg,#6C63FF,#9b59b6);border-radius:16px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;box-shadow:0 4px 20px rgba(108,99,255,.4)}
+.install-banner.hidden{display:none}
+.install-banner h3{font-size:14px;font-weight:800;color:#fff}
+.install-banner p{font-size:11px;color:rgba(255,255,255,.8);margin-top:2px}
+.install-btn-inline{background:#fff;color:var(--accent);border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;margin-left:10px}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>💪 FitApp</h1>
+  <div style="display:flex;gap:8px">
+    <button class="icon-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="install-banner hidden" id="installBanner" onclick="installApp()">
+    <div>
+      <h3>📲 Instalar FitApp no celular</h3>
+      <p>Toque aqui para adicionar à tela inicial</p>
+    </div>
+    <button class="install-btn-inline">Instalar ⬇️</button>
+  </div>
+  <div class="hero">
+    <h2>Olá, Atleta! 👋</h2>
+    <p>Pronto para mais um treino incrível?</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-num" id="statTreinos">0</div><div class="stat-label">Treinos</div></div>
+    <div class="stat-card"><div class="stat-num" id="statExs">0</div><div class="stat-label">Exercícios</div></div>
+    <div class="stat-card"><div class="stat-num" id="statMins">0</div><div class="stat-label">Min totais</div></div>
+    <div class="stat-card"><div class="stat-num" id="statSerie">🔥</div><div class="stat-label">Sequência</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚡ Ação rápida</div>
+    <button class="btn" onclick="openAIModal()">🤖 Criar treino com IA</button>
+    <button class="btn btn-outline" onclick="openManualModal()">✏️ Criar treino manual</button>
+  </div>
+</div>
+
+<!-- TREINOS -->
+<div class="page" id="page-treinos">
+  <button class="btn" onclick="openAIModal()">🤖 Criar treino com IA</button>
+  <button class="btn btn-outline" onclick="openManualModal()" style="margin-bottom:16px">✏️ Criar treino manual</button>
+
+  <div class="card">
+    <div class="card-title">⏱️ Cronômetro de descanso</div>
+    <div class="timer-wrap">
+      <div class="timer-circle" id="timerCircle">
+        <div class="timer-time" id="timerDisplay">01:00</div>
+        <div class="timer-label" id="timerLabel">Pronto</div>
+      </div>
+      <div class="timer-set">
+        <button class="preset-btn" onclick="setTimer(30,this)">30s</button>
+        <button class="preset-btn active" onclick="setTimer(60,this)">1min</button>
+        <button class="preset-btn" onclick="setTimer(90,this)">1:30</button>
+        <button class="preset-btn" onclick="setTimer(120,this)">2min</button>
+        <button class="preset-btn" onclick="setTimer(180,this)">3min</button>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn" onclick="startTimer()" title="Iniciar">▶️</button>
+        <button class="timer-btn" onclick="pauseTimer()" title="Pausar">⏸️</button>
+        <button class="timer-btn" onclick="resetTimer()" title="Resetar">🔄</button>
+      </div>
+      <div class="rest-hint">💡 Confirme uma série no seu treino e o cronômetro inicia automaticamente</div>
+    </div>
+  </div>
+
+  <div style="font-size:11px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;padding:0 2px">Meus Treinos</div>
+  <div id="workoutList"><p style="color:var(--text2);text-align:center;padding:30px 0;font-size:14px">Nenhum treino ainda.<br>Crie o primeiro! 💪</p></div>
+</div>
+
+<!-- PERFIL -->
+<div class="page" id="page-perfil">
+  <div class="profile-header">
+    <div class="avatar">💪</div>
+    <div class="profile-name">Atleta</div>
+    <div class="profile-bio">Membro FitApp</div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚙️ Configurações</div>
+    <div class="setting-item">
+      <div><div class="setting-label">🌙 Modo Escuro</div><div class="setting-desc">Alternar tema</div></div>
+      <button class="toggle on" id="darkToggle" onclick="toggleTheme()"></button>
+    </div>
+    <div class="setting-item">
+      <div><div class="setting-label">📲 Instalar App</div><div class="setting-desc">Adicionar à tela inicial do celular</div></div>
+      <button class="btn btn-outline btn-sm" onclick="installApp()">Instalar</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 Estatísticas</div>
+    <div class="setting-item"><div class="setting-label">Treinos criados</div><span id="profTreinos" style="color:var(--accent);font-weight:800">0</span></div>
+    <div class="setting-item" style="border:none"><div class="setting-label">Exercícios registrados</div><span id="profExs" style="color:var(--accent);font-weight:800">0</span></div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="goTo('home')" id="nav-home"><span class="ni">🏠</span>Início</button>
+  <button class="nav-btn" onclick="goTo('treinos')" id="nav-treinos"><span class="ni">💪</span>Treinos</button>
+  <button class="nav-btn" onclick="goTo('perfil')" id="nav-perfil"><span class="ni">👤</span>Perfil</button>
+</nav>
+
+<!-- MODAL AI -->
+<div class="modal" id="aiModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">🤖 Criar Treino com IA</div>
+      <button class="close-btn" onclick="closeModal('aiModal')">✕</button>
+    </div>
+    <div class="ai-badge">✨ Powered by Claude AI</div>
+    <div class="chat-area" id="chatArea">
+      <div class="msg"><div class="msg-ai">Olá! Sou sua IA de treinos 💪<br>Me diga seu objetivo (ex: ganhar massa, perder peso, resistência), quanto tempo tem e se usa academia ou treina em casa!</div></div>
+    </div>
+    <div class="typing" id="typing">⏳ IA montando seu treino...</div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" placeholder="Digite aqui..." onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="send-btn" onclick="sendMsg()">➤</button>
+    </div>
+    <div id="aiSaveArea" style="margin-top:10px;display:none">
+      <button class="btn btn-green" onclick="saveAIWorkout()">✅ Salvar esse treino</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MANUAL -->
+<div class="modal" id="manualModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">✏️ Criar Treino</div>
+      <button class="close-btn" onclick="closeModal('manualModal')">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nome do treino</label>
+      <input class="form-input" id="wName" placeholder="Ex: Treino de Peito">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Categoria</label>
+      <select class="form-input" id="wCat">
+        <option>💪 Musculação</option><option>🏃 Cardio</option><option>🧘 Flexibilidade</option><option>🏋️ Funcional</option><option>⚽ Esporte</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Duração (min)</label>
+      <input class="form-input" id="wDur" type="number" placeholder="Ex: 45">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Exercícios</label>
+      <div id="manualExList"></div>
+      <button class="add-ex-btn" onclick="addManualEx()">+ Adicionar exercício</button>
+    </div>
+    <button class="btn" onclick="saveManual()" style="margin-top:6px">💾 Salvar Treino</button>
+  </div>
+</div>
+
+<!-- MODAL DETALHE/EDITAR -->
+<div class="modal" id="detailModal">
+  <div class="modal-content" id="detailContent"></div>
+</div>
+
+<script>
+let workouts = JSON.parse(localStorage.getItem('fap_w') || '[]');
+let chatHistory = [];
+let lastAIWorkout = null;
+let timerSec = 60, timerMax = 60, timerRunning = false, timerInterval = null;
+let isDark = true;
+let deferredPrompt = null;
+
+// PWA
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('installBanner').classList.remove('hidden');
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBanner').classList.add('hidden');
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+  } else {
+    alert('📲 Para instalar:\n\niOS (Safari): toque em Compartilhar → "Adicionar à Tela de Início"\n\nAndroid (Chrome): menu ⋮ → "Adicionar à tela inicial"');
+  }
+}
+
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('light', !isDark);
+  document.getElementById('themeBtn').textContent = isDark ? '🌙' : '☀️';
+  document.getElementById('darkToggle').classList.toggle('on', isDark);
+}
+
+function goTo(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.getElementById('nav-' + p).classList.add('active');
+  updateStats();
+}
+
+function updateStats() {
+  const t = workouts.length;
+  const e = workouts.reduce((a,w) => a + (w.exercises||[]).length, 0);
+  const m = workouts.reduce((a,w) => a + (parseInt(w.duration)||0), 0);
+  ['statTreinos','profTreinos'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = t; });
+  ['statExs','profExs'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = e; });
+  const sm = document.getElementById('statMins'); if(sm) sm.textContent = m;
+  renderWorkouts();
+}
+
+function renderWorkouts() {
+  const list = document.getElementById('workoutList');
+  if (!workouts.length) {
+    list.innerHTML = '<p style="color:var(--text2);text-align:center;padding:30px 0;font-size:14px">Nenhum treino ainda.<br>Crie o primeiro! 💪</p>';
+    return;
+  }
+  list.innerHTML = workouts.map((w,i) => `
+    <div class="workout-item" onclick="showDetail(${i})">
+      <div class="workout-emoji">${w.emoji||'💪'}</div>
+      <div class="workout-info">
+        <h3>${w.name}</h3>
+        <p>${w.category} • ${w.duration||'?'} min • ${(w.exercises||[]).length} exercícios</p>
+      </div>
+      <div class="workout-badge">${w.source==='ai'?'🤖':'✏️'}</div>
+    </div>`).join('');
+}
+
+// DETAIL / EDIT
+function showDetail(i) {
+  const w = JSON.parse(JSON.stringify(workouts[i]));
+  const exRows = (w.exercises||[]).map((ex, j) => {
+    const parts = parseEx(ex);
+    return `<div class="ex-row" id="exrow_${j}">
+      <div class="ex-row-top">
+        <input class="ex-name-input" id="exn_${j}" value="${parts.name}" placeholder="Nome do exercício">
+        <button class="del-ex-btn" onclick="delExRow(${j})">🗑</button>
+      </div>
+      <div class="ex-details">
+        <div><input class="ex-detail-input" id="exs_${j}" value="${parts.sets}" placeholder="4"><div class="ex-detail-label">Séries</div></div>
+        <div><input class="ex-detail-input" id="exr_${j}" value="${parts.reps}" placeholder="12"><div class="ex-detail-label">Reps</div></div>
+        <div><input class="ex-detail-input" id="exw_${j}" value="${parts.weight}" placeholder="kg"><div class="ex-detail-label">Peso (kg)</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('detailContent').innerHTML = `
+    <div class="modal-header">
+      <div class="modal-title">${w.emoji||'💪'} ${w.name}</div>
+      <button class="close-btn" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div style="color:var(--text2);font-size:12px;margin-bottom:16px">${w.category} • ${w.duration||'?'} min</div>
+    <div class="card-title">Exercícios <span style="font-size:10px;color:var(--text2)">(edite peso, séries, reps)</span></div>
+    <div id="editExList">${exRows}</div>
+    <button class="add-ex-btn" onclick="addEditEx()">+ Adicionar exercício</button>
+    <div style="margin-top:14px;display:flex;gap:8px">
+      <button class="btn btn-green btn-sm" style="flex:1" onclick="saveEdits(${i})">💾 Salvar alterações</button>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button class="btn btn-sm" style="flex:1;background:var(--accent)" onclick="startWorkout(${i})">▶️ Iniciar treino</button>
+      <button class="btn btn-red btn-sm" style="flex:1" onclick="deleteWorkout(${i})">🗑️ Excluir</button>
+    </div>`;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function parseEx(str) {
+  // Try to parse "Exercício - 4x12 - 60kg" or "Exercício 4x12" formats
+  const wMatch = str.match(/(\d+(?:\.\d+)?)\s*kg/i);
+  const sxrMatch = str.match(/(\d+)\s*[xX×]\s*(\d+)/);
+  let name = str.replace(/\d+\s*[xX×]\s*\d+/,'').replace(/\d+(?:\.\d+)?\s*kg/i,'').replace(/-+/g,' ').trim();
+  return {
+    name: name || str,
+    sets: sxrMatch ? sxrMatch[1] : '',
+    reps: sxrMatch ? sxrMatch[2] : '',
+    weight: wMatch ? wMatch[1] : ''
+  };
+}
+
+function buildExString(j) {
+  const n = document.getElementById(`exn_${j}`)?.value.trim() || '';
+  const s = document.getElementById(`exs_${j}`)?.value.trim() || '';
+  const r = document.getElementById(`exr_${j}`)?.value.trim() || '';
+  const w = document.getElementById(`exw_${j}`)?.value.trim() || '';
+  let str = n;
+  if (s && r) str += ` ${s}x${r}`;
+  if (w) str += ` ${w}kg`;
+  return str;
+}
+
+let editExCount = 0;
+function addEditEx() {
+  const list = document.getElementById('editExList');
+  const rows = list.querySelectorAll('.ex-row');
+  const j = rows.length;
+  editExCount = j;
+  const div = document.createElement('div');
+  div.className = 'ex-row'; div.id = `exrow_${j}`;
+  div.innerHTML = `<div class="ex-row-top"><input class="ex-name-input" id="exn_${j}" placeholder="Nome do exercício"><button class="del-ex-btn" onclick="delExRow(${j})">🗑</button></div>
+  <div class="ex-details">
+    <div><input class="ex-detail-input" id="exs_${j}" placeholder="4"><div class="ex-detail-label">Séries</div></div>
+    <div><input class="ex-detail-input" id="exr_${j}" placeholder="12"><div class="ex-detail-label">Reps</div></div>
+    <div><input class="ex-detail-input" id="exw_${j}" placeholder="kg"><div class="ex-detail-label">Peso (kg)</div></div>
+  </div>`;
+  list.appendChild(div);
+}
+
+function delExRow(j) {
+  const el = document.getElementById(`exrow_${j}`);
+  if (el) el.remove();
+}
+
+function saveEdits(i) {
+  const list = document.getElementById('editExList');
+  const rows = list.querySelectorAll('.ex-row');
+  const exs = [];
+  rows.forEach((row, j) => {
+    const idx = row.id.replace('exrow_','');
+    const str = buildExString(idx);
+    if (str.trim()) exs.push(str);
+  });
+  workouts[i].exercises = exs;
+  localStorage.setItem('fap_w', JSON.stringify(workouts));
+  closeModal('detailModal');
+  updateStats();
+  showToast('✅ Treino atualizado!');
+}
+
+function deleteWorkout(i) {
+  if (!confirm('Excluir este treino?')) return;
+  workouts.splice(i,1);
+  localStorage.setItem('fap_w', JSON.stringify(workouts));
+  closeModal('detailModal');
+  updateStats();
+}
+
+// START WORKOUT (confirms serie → starts timer)
+function startWorkout(i) {
+  const w = workouts[i];
+  closeModal('detailModal');
+  goTo('treinos');
+  setTimeout(() => {
+    document.getElementById('page-treinos').scrollTop = 0;
+    showToast('💪 Treino iniciado! Confirme uma série para o cronômetro começar.');
+    openWorkoutSession(w);
+  }, 300);
+}
+
+function openWorkoutSession(w) {
+  const exs = (w.exercises||[]);
+  const rows = exs.map((ex,j) => {
+    const p = parseEx(ex);
+    const totalSets = parseInt(p.sets)||3;
+    const setBtns = Array.from({length:totalSets},(_,s) =>
+      `<button class="preset-btn" id="set_${j}_${s}" onclick="confirmSet(${j},${s},${totalSets})" style="min-width:36px">S${s+1}</button>`
+    ).join('');
+    return `<div style="background:var(--bg3);border-radius:12px;padding:12px;margin-bottom:8px;border:1px solid var(--border)">
+      <div style="font-weight:700;font-size:14px;margin-bottom:6px">${p.name}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px">${p.sets||'?'} séries × ${p.reps||'?'} reps${p.weight?' — '+p.weight+'kg':''}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${setBtns}</div>
+    </div>`;
+  }).join('');
+
+  const sessionHTML = `<div class="modal-header">
+    <div class="modal-title">▶️ ${w.emoji||'💪'} ${w.name}</div>
+    <button class="close-btn" onclick="closeModal('sessionModal')">✕</button>
+  </div>
+  <div style="font-size:12px;color:var(--text2);margin-bottom:14px">Confirme cada série — o cronômetro de descanso inicia automaticamente!</div>
+  ${rows}
+  <button class="btn btn-green" style="margin-top:10px" onclick="closeModal('sessionModal');showToast('🎉 Treino finalizado! Ótimo trabalho!')">✅ Finalizar treino</button>`;
+
+  let modal = document.getElementById('sessionModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.className = 'modal'; modal.id = 'sessionModal';
+    const content = document.createElement('div');
+    content.className = 'modal-content'; content.id = 'sessionContent';
+    modal.appendChild(content);
+    document.body.appendChild(modal);
+  }
+  document.getElementById('sessionContent').innerHTML = sessionHTML;
+  modal.classList.add('open');
+}
+
+function confirmSet(exIdx, setIdx, total) {
+  const btn = document.getElementById(`set_${exIdx}_${setIdx}`);
+  if (btn) { btn.style.background = 'var(--green)'; btn.style.color = '#fff'; btn.style.borderColor = 'var(--green)'; btn.disabled = true; }
+  // AUTO-START TIMER
+  goTo('treinos');
+  setTimeout(() => { closeModal('sessionModal'); openWorkoutSessionAfterTimer(exIdx, setIdx); }, 100);
+  resetTimer();
+  startTimer();
+  showToast('⏱️ Descansando... cronômetro iniciado!');
+  // reopen session after small delay
+  setTimeout(() => {
+    const m = document.getElementById('sessionModal');
+    if(m) m.classList.add('open');
+  }, 400);
+}
+
+function openWorkoutSessionAfterTimer() {}
+
+// MANUAL EX
+let manualExCount = 0;
+function addManualEx() {
+  const list = document.getElementById('manualExList');
+  const j = manualExCount++;
+  const div = document.createElement('div');
+  div.className = 'ex-row'; div.id = `mex_${j}`;
+  div.innerHTML = `<div class="ex-row-top"><input class="ex-name-input" id="mexn_${j}" placeholder="Ex: Supino reto"><button class="del-ex-btn" onclick="document.getElementById('mex_${j}').remove()">🗑</button></div>
+  <div class="ex-details">
+    <div><input class="ex-detail-input" id="mexs_${j}" placeholder="4"><div class="ex-detail-label">Séries</div></div>
+    <div><input class="ex-detail-input" id="mexr_${j}" placeholder="12"><div class="ex-detail-label">Reps</div></div>
+    <div><input class="ex-detail-input" id="mexw_${j}" placeholder="kg"><div class="ex-detail-label">Peso (kg)</div></div>
+  </div>`;
+  list.appendChild(div);
+}
+
+function saveManual() {
+  const name = document.getElementById('wName').value.trim();
+  if (!name) { showToast('⚠️ Dê um nome ao treino!'); return; }
+  const rows = document.getElementById('manualExList').querySelectorAll('.ex-row');
+  const exs = [];
+  rows.forEach(row => {
+    const idx = row.id.replace('mex_','');
+    const n = document.getElementById(`mexn_${idx}`)?.value.trim()||'';
+    const s = document.getElementById(`mexs_${idx}`)?.value.trim()||'';
+    const r = document.getElementById(`mexr_${idx}`)?.value.trim()||'';
+    const w = document.getElementById(`mexw_${idx}`)?.value.trim()||'';
+    if(n) { let str=n; if(s&&r) str+=` ${s}x${r}`; if(w) str+=` ${w}kg`; exs.push(str); }
+  });
+  workouts.unshift({name, category:document.getElementById('wCat').value, duration:parseInt(document.getElementById('wDur').value)||0, exercises:exs, emoji:'✏️', source:'manual'});
+  localStorage.setItem('fap_w', JSON.stringify(workouts));
+  closeModal('manualModal');
+  document.getElementById('wName').value=''; document.getElementById('wDur').value='';
+  document.getElementById('manualExList').innerHTML=''; manualExCount=0;
+  updateStats(); goTo('treinos');
+  showToast('✅ Treino salvo!');
+}
+
+// MODAL
+function openAIModal() { document.getElementById('aiModal').classList.add('open'); }
+function openManualModal() { addManualEx(); document.getElementById('manualModal').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// AI
+async function sendMsg() {
+  const inp = document.getElementById('chatInput');
+  const msg = inp.value.trim(); if(!msg) return;
+  inp.value='';
+  addMsg(msg,'user');
+  chatHistory.push({role:'user',content:msg});
+  document.getElementById('typing').classList.add('show');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:1000,
+        system:`Você é FitBot, personal trainer expert e IA de fitness. Seja direto, motivador e prático. Responda em português brasileiro.
+Quando criar um treino completo, inclua no final da resposta EXATAMENTE neste formato (numa linha só):
+TREINO_JSON:{"name":"Nome","category":"💪 Musculação","duration":45,"emoji":"💪","exercises":["Supino reto 4x12 60kg","Crucifixo 3x15 20kg"],"notes":"Dica"}`,
+        messages:chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content[0].text;
+    chatHistory.push({role:'assistant',content:reply});
+    if(reply.includes('TREINO_JSON:')) {
+      const jsonPart = reply.split('TREINO_JSON:')[1].split('\n')[0].trim();
+      try { lastAIWorkout = JSON.parse(jsonPart); lastAIWorkout.source='ai'; document.getElementById('aiSaveArea').style.display='block'; } catch(e){}
+      addMsg(reply.split('TREINO_JSON:')[0].trim(),'ai');
+    } else { addMsg(reply,'ai'); }
+  } catch(e) { addMsg('Erro de conexão. Tente novamente.','ai'); }
+  document.getElementById('typing').classList.remove('show');
+}
+
+function addMsg(text,type) {
+  const area = document.getElementById('chatArea');
+  const d = document.createElement('div'); d.className='msg';
+  d.innerHTML=`<div class="msg-${type}">${text.replace(/\n/g,'<br>')}</div>`;
+  area.appendChild(d); area.scrollTop=area.scrollHeight;
+}
+
+function saveAIWorkout() {
+  if(!lastAIWorkout) return;
+  workouts.unshift(lastAIWorkout);
+  localStorage.setItem('fap_w', JSON.stringify(workouts));
+  closeModal('aiModal');
+  chatHistory=[]; lastAIWorkout=null;
+  document.getElementById('chatArea').innerHTML='<div class="msg"><div class="msg-ai">Treino salvo! 🎉 Me diga o próximo objetivo!</div></div>';
+  document.getElementById('aiSaveArea').style.display='none';
+  updateStats(); goTo('treinos');
+  showToast('✅ Treino da IA salvo!');
+}
+
+// TIMER
+function setTimer(s,btn) {
+  resetTimer(); timerMax=s; timerSec=s; updateTimerDisplay();
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+function startTimer() {
+  if(timerRunning) return;
+  if(timerSec<=0){timerSec=timerMax;}
+  timerRunning=true;
+  document.getElementById('timerLabel').textContent='Descansando...';
+  timerInterval=setInterval(()=>{
+    timerSec--; updateTimerDisplay();
+    if(timerSec<=0){
+      clearInterval(timerInterval); timerRunning=false;
+      playBeep();
+      document.getElementById('timerLabel').textContent='Pronto!';
+      document.getElementById('timerCircle').style.boxShadow='0 0 60px rgba(0,212,170,.8)';
+      setTimeout(()=>document.getElementById('timerCircle').style.boxShadow='0 0 40px rgba(108,99,255,.3)',3000);
+    }
+  },1000);
+}
+function pauseTimer(){clearInterval(timerInterval);timerRunning=false;document.getElementById('timerLabel').textContent='Pausado';}
+function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerSec=timerMax;updateTimerDisplay();document.getElementById('timerLabel').textContent='Pronto';}
+function updateTimerDisplay(){
+  const m=Math.floor(timerSec/60).toString().padStart(2,'0');
+  const s=(timerSec%60).toString().padStart(2,'0');
+  document.getElementById('timerDisplay').textContent=`${m}:${s}`;
+  const pct=timerSec/timerMax;
+  document.getElementById('timerCircle').style.borderColor=pct>.5?'var(--accent)':pct>.2?'#ff9f43':'#ff416c';
+}
+function playBeep(){
+  try{
+    const c=new(window.AudioContext||window.webkitAudioContext)();
+    [[880,0,.15],[1100,.2,.15],[1320,.4,.3]].forEach(([f,t,d])=>{
+      const o=c.createOscillator(),g=c.createGain();
+      o.connect(g);g.connect(c.destination);o.frequency.value=f;
+      g.gain.setValueAtTime(.35,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+d);
+      o.start(c.currentTime+t);o.stop(c.currentTime+t+d);
+    });
+  }catch(e){}
+}
+
+// TOAST
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;white-space:nowrap;max-width:90vw;text-align:center';document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._to);t._to=setTimeout(()=>t.style.opacity='0',2500);
+}
+
+updateStats();
+</script>
+</body>
+</html>
